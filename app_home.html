@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ระบบบันทึกการปฏิบัติงาน</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --navy: #0D1B3E;
+    --navy2: #1A2F5A;
+    --blue1: #1A3A6E;
+    --blue2: #1F4A8A;
+    --teal: #1A4A38;
+    --brown: #4A2010;
+    --purple: #2B1A5E;
+    --teal2: #1A3E50;
+    --brown2: #3A2010;
+    --accent: #378ADD;
+    --gold: #C9A227;
+    --green: #70AD47;
+    --orange: #ED7D31;
+    --text: #FFFFFF;
+    --text2: #85B7EB;
+    --text3: #B5D4F4;
+    --text4: #5B9BD5;
+    --bar-h: 52px;
+    --nav-h: 70px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-photo {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: 100%;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="480" height="900"><rect width="480" height="900" fill="%230D1B3E"/><circle cx="380" cy="120" r="200" fill="%231A2F5A" opacity=".5"/><circle cx="100" cy="700" r="160" fill="%23162848" opacity=".4"/></svg>') center/cover;
+    z-index: 0;
+  }
+
+  .overlay {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: 100%;
+    background: linear-gradient(180deg,
+      rgba(10,20,60,.82) 0%,
+      rgba(13,27,62,.70) 35%,
+      rgba(10,18,50,.78) 65%,
+      rgba(6,12,36,.92) 100%);
+    z-index: 1;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    padding-bottom: calc(var(--nav-h) + 12px);
+  }
+
+  /* ── Status Bar ── */
+  .status-bar {
+    height: var(--bar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(5,10,35,.75);
+    border-bottom: 1px solid rgba(55,138,221,.15);
+  }
+  .status-time { font-size: 15px; font-weight: 600; color: #fff; }
+  .status-mid { font-size: 12px; color: var(--text3); }
+  .logo-it {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--accent);
+    border: 1.5px solid rgba(55,138,221,.4);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 22px 20px 0;
+    position: relative;
+  }
+  .hero-bar {
+    position: absolute;
+    left: 20px; top: 22px;
+    width: 4px; height: 120px;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: .8;
+  }
+  .hero-text { padding-left: 18px; }
+  .hero-title-th {
+    font-size: 38px; font-weight: 700;
+    line-height: 1.15; color: #fff;
+    letter-spacing: -.3px;
+  }
+  .hero-title-blue { color: var(--text2); }
+  .hero-en {
+    font-size: 13px; color: var(--text3);
+    margin-top: 6px; line-height: 1.6;
+    opacity: .85;
+  }
+  .hero-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, transparent 80%);
+    margin: 14px 0;
+    opacity: .4;
+  }
+
+  /* ── Welcome Card ── */
+  .welcome-card {
+    margin: 0 16px 16px;
+    background: rgba(20,45,100,.65);
+    border: 1px solid rgba(55,138,221,.2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    backdrop-filter: blur(4px);
+  }
+  .welcome-title {
+    font-size: 15px; font-weight: 600;
+    color: var(--text2); margin-bottom: 5px;
+  }
+  .welcome-sub { font-size: 12px; color: var(--text3); line-height: 1.6; opacity: .85; }
+
+  /* ── Section Label ── */
+  .section-label {
+    font-size: 13px; font-weight: 600;
+    color: var(--text2);
+    margin: 0 20px 10px;
+    letter-spacing: .04em;
+  }
+
+  /* ── Stats Row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 16px 18px;
+  }
+  .stat-card {
+    border-radius: 14px;
+    padding: 16px 10px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.08);
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .stat-card:active { transform: scale(.95); }
+  .stat-card.blue { background: rgba(26,58,110,.75); }
+  .stat-card.green { background: rgba(26,74,56,.75); }
+  .stat-card.brown { background: rgba(74,32,16,.75); }
+  .stat-num {
+    font-size: 36px; font-weight: 700;
+    line-height: 1.1; margin-bottom: 4px;
+  }
+  .stat-card.blue .stat-num { color: #fff; }
+  .stat-card.green .stat-num { color: var(--green); }
+  .stat-card.brown .stat-num { color: var(--orange); }
+  .stat-label { font-size: 12px; color: var(--text3); }
+
+  /* ── Menu Grid ── */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 16px 18px;
+  }
+  .menu-btn {
+    border-radius: 16px;
+    padding: 20px 10px 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    border: 1px solid rgba(255,255,255,.1);
+    cursor: pointer;
+    transition: transform .12s, opacity .12s;
+    min-height: 110px;
+    text-decoration: none;
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-btn::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: 16px;
+    width: 28px; height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: .7;
+  }
+  .menu-btn:active { transform: scale(.94); opacity: .85; }
+  .menu-btn.m1 { background: rgba(26,58,110,.80); }
+  .menu-btn.m2 { background: rgba(26,74,56,.80); }
+  .menu-btn.m3 { background: rgba(74,32,16,.80); }
+  .menu-btn.m4 { background: rgba(43,26,94,.80); }
+  .menu-btn.m5 { background: rgba(26,62,80,.80); }
+  .menu-btn.m6 { background: rgba(58,32,16,.80); }
+  .menu-th { font-size: 15px; font-weight: 600; color: #fff; text-align: center; line-height: 1.3; }
+  .menu-en { font-size: 11px; color: rgba(181,212,244,.65); text-align: center; }
+
+  /* ── WO List ── */
+  .wo-section {
+    margin: 0 16px 8px;
+    background: rgba(5,12,38,.75);
+    border-radius: 16px;
+    border: 1px solid rgba(55,138,221,.15);
+    overflow: hidden;
+  }
+  .wo-header {
+    padding: 14px 16px 10px;
+    font-size: 15px; font-weight: 600;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(55,138,221,.1);
+  }
+  .wo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .wo-item:last-child { border-bottom: none; }
+  .wo-item:active { background: rgba(55,138,221,.08); }
+  .wo-left { display: flex; align-items: center; gap: 10px; }
+  .wo-num { font-size: 13px; font-weight: 600; color: var(--accent); min-width: 70px; }
+  .wo-desc { font-size: 13px; color: #fff; }
+  .wo-status { font-size: 12px; font-weight: 500; }
+  .st-wait { color: var(--orange); }
+  .st-doing { color: var(--text2); }
+  .st-done { color: var(--green); }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: var(--nav-h);
+    background: rgba(4,8,28,.95);
+    border-top: 1px solid rgba(26,58,110,.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+    padding: 6px 10px;
+    cursor: pointer;
+    opacity: .55;
+    transition: opacity .15s;
+    flex: 1;
+  }
+  .nav-item.active { opacity: 1; }
+  .nav-item:active { opacity: .8; }
+  .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-label { font-size: 11px; color: var(--text4); }
+  .nav-item.active .nav-label { color: var(--accent); }
+  .nav-active-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 3px; width: 20%;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    transition: left .25s;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 16px);
+    left: 50%; transform: translateX(-50%);
+    background: rgba(20,45,100,.95);
+    border: 1px solid rgba(55,138,221,.35);
+    color: #fff; font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 24px;
+    white-space: nowrap;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Animate on load */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .hero       { animation: fadeUp .4s ease .05s both; }
+  .welcome-card { animation: fadeUp .4s ease .1s both; }
+  .stats-row  { animation: fadeUp .4s ease .15s both; }
+  .menu-grid  { animation: fadeUp .4s ease .2s both; }
+  .wo-section { animation: fadeUp .4s ease .25s both; }
+</style>
+</head>
+<body>
+
+<div class="bg-photo"></div>
+<div class="overlay"></div>
+
+<div class="content">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time" id="clock">9:41</span>
+    <span class="status-mid">คณะเทคโนโลยีสารสนเทศ สจล.</span>
+    <div class="logo-it">IT</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-bar"></div>
+    <div class="hero-text">
+      <div class="hero-title-th">ระบบบันทึกการ<br><span class="hero-title-blue">ปฏิบัติงาน</span></div>
+      <div class="hero-en">Work Recording &amp; Performance<br>Reporting System</div>
+    </div>
+    <div class="hero-divider"></div>
+  </div>
+
+  <!-- Welcome -->
+  <div class="welcome-card">
+    <div class="welcome-title">ยินดีต้อนรับสู่ระบบ</div>
+    <div class="welcome-sub">บันทึกงานประจำวัน สร้าง WO และติดตามงาน<br>ได้จากทุกที่ทุกเวลาบนมือถือของคุณ</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="section-label">ภาพรวมวันนี้</div>
+  <div class="stats-row">
+    <div class="stat-card blue" onclick="toast('งานวันนี้ 12 รายการ')">
+      <div class="stat-num">12</div>
+      <div class="stat-label">งานวันนี้</div>
+    </div>
+    <div class="stat-card green" onclick="toast('แล้วเสร็จ 9 รายการ')">
+      <div class="stat-num">9</div>
+      <div class="stat-label">แล้วเสร็จ</div>
+    </div>
+    <div class="stat-card brown" onclick="toast('รอดำเนินการ 3 รายการ')">
+      <div class="stat-num">3</div>
+      <div class="stat-label">รอดำเนินการ</div>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <div class="section-label">เมนูหลัก</div>
+  <div class="menu-grid">
+    <button class="menu-btn m1" onclick="goMenu('บันทึกงาน')">
+      <div class="menu-th">บันทึกงาน</div>
+      <div class="menu-en">Daily Log</div>
+    </button>
+    <button class="menu-btn m2" onclick="goMenu('ใบสั่งงาน WO')">
+      <div class="menu-th">ใบสั่งงาน</div>
+      <div class="menu-en">Work Order</div>
+    </button>
+    <button class="menu-btn m3" onclick="goMenu('งานยกยอด')">
+      <div class="menu-th">งานยกยอด</div>
+      <div class="menu-en">Carryover</div>
+    </button>
+    <button class="menu-btn m4" onclick="goMenu('รายการงาน')">
+      <div class="menu-th">รายการงาน</div>
+      <div class="menu-en">Daily List</div>
+    </button>
+    <button class="menu-btn m5" onclick="goMenu('รายงานเดือน')">
+      <div class="menu-th">รายงานเดือน</div>
+      <div class="menu-en">Monthly</div>
+    </button>
+    <button class="menu-btn m6" onclick="goMenu('หน้าหลัก')">
+      <div class="menu-th">หน้าหลัก</div>
+      <div class="menu-en">Dashboard</div>
+    </button>
+  </div>
+
+  <!-- WO List -->
+  <div class="wo-section">
+    <div class="wo-header">ใบสั่งงานล่าสุด</div>
+    <div class="wo-item" onclick="goMenu('ใบสั่งงาน WO')">
+      <div class="wo-left">
+        <span class="wo-num">WO-0044</span>
+        <span class="wo-desc">ระบบไฟฟ้าห้อง Server</span>
+      </div>
+      <span class="wo-status st-wait">รออนุมัติ</span>
+    </div>
+    <div class="wo-item" onclick="goMenu('ใบสั่งงาน WO')">
+      <div class="wo-left">
+        <span class="wo-num">WO-0043</span>
+        <span class="wo-desc">หลอดไฟห้องประชุม 401</span>
+      </div>
+      <span class="wo-status st-doing">กำลังดำเนินการ</span>
+    </div>
+    <div class="wo-item" onclick="goMenu('ใบสั่งงาน WO')">
+      <div class="wo-left">
+        <span class="wo-num">WO-0042</span>
+        <span class="wo-desc">ระบบแอร์ SC-301</span>
+      </div>
+      <span class="wo-status st-done">อนุมัติแล้ว</span>
+    </div>
+  </div>
+
+</div><!-- end content -->
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <div class="nav-active-bar" id="nav-bar"></div>
+  <div class="nav-item active" onclick="setNav(0,this)">
+    <div class="nav-icon">⊞</div>
+    <div class="nav-label">หน้าหลัก</div>
+  </div>
+  <div class="nav-item" onclick="setNav(1,this)">
+    <div class="nav-icon">✎</div>
+    <div class="nav-label">บันทึก</div>
+  </div>
+  <div class="nav-item" onclick="setNav(2,this)">
+    <div class="nav-icon">📄</div>
+    <div class="nav-label">WO</div>
+  </div>
+  <div class="nav-item" onclick="setNav(3,this)">
+    <div class="nav-icon">↻</div>
+    <div class="nav-label">ยกยอด</div>
+  </div>
+  <div class="nav-item" onclick="setNav(4,this)">
+    <div class="nav-icon">◉</div>
+    <div class="nav-label">โปรไฟล์</div>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // clock
+  function tick() {
+    const n = new Date();
+    document.getElementById('clock').textContent =
+      n.getHours() + ':' + String(n.getMinutes()).padStart(2,'0');
+  }
+  tick(); setInterval(tick, 10000);
+
+  // toast
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // AppSheet App ID
+  const APP_ID = '766f96b6-97ba-422e-85ee-1f2817c2ee50';
+  const BASE = 'https://www.appsheet.com/start/' + APP_ID + '#view=';
+
+  // nav
+  const navViews = ['หน้าหลัก','บันทึกงาน','ใบสั่งงาน WO','งานยกยอด','หน้าหลัก'];
+  function setNav(idx, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('nav-bar').style.left = (idx * 20) + '%';
+    if (idx === 4) {
+      toast('เปิด: โปรไฟล์');
+    } else {
+      setTimeout(() => {
+        window.location.href = BASE + encodeURIComponent(navViews[idx]);
+      }, 300);
+    }
+  }
+
+  // menu buttons
+  function goMenu(viewName) {
+    toast('กำลังเปิด: ' + viewName + ' ...');
+    setTimeout(() => {
+      window.location.href = BASE + encodeURIComponent(viewName);
+    }, 400);
+  }
+</script>
+</body>
+</html>
